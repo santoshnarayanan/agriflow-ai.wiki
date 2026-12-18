@@ -21,7 +21,7 @@ When the server is running, the interactive documentation at http://127.0.0.1:80
 
 ## What happens when you upload
 
-1. **The text is split into passages** of about 900 characters. Each passage overlaps the next by 100 characters, so an idea that crosses a boundary isn't lost.
+1. **The text is split into passages** of about 900 characters, one page at a time. Each passage overlaps the next by 100 characters, so an idea that crosses a boundary isn't lost. See [Chunking](Chunking) for how the cuts are made.
 2. **Each passage keeps its page number**, so an answer can cite it.
 3. **Each passage is turned into a list of 1,024 numbers** (an embedding) by Voyage AI's `voyage-4` model. The numbers capture the meaning of the text, so similar passages get similar numbers. Voyage is a separate service from Claude, with its own key.
 4. **The passages and their numbers are stored** in PostgreSQL, using the pgvector extension and an index for fast searching.
