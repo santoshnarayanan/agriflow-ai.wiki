@@ -1,0 +1,80 @@
+# Project structure
+
+_Last updated 18 December 2026, describing `main` at commit `52d5b99`._
+
+This page explains what each folder and key file in the repository is for. Some folders hold code, some hold documentation, and some hold generated output that Git ignores. The lists below come from the files themselves.
+
+## The top level
+
+| Folder or file | What it is for | In Git? |
+|---|---|---|
+| `src/agriflow/` | The application code (the Python package) | Yes |
+| `frontend/` | The React screens, built with Vite | Yes (except the generated folders below) |
+| `tests/` | Automated tests. They run in mock mode and spend no credits. | Yes |
+| `evals/` | The evaluation set. See [Evaluation gate](Evaluation-gate). | Yes |
+| `docs/` | The architecture, phase log and concerns register | Yes |
+| `scripts/` | One-off helper scripts, such as the first Claude call and the readings loaders | Yes |
+| `.claude/` | Instructions for Claude Code. See below. | Yes |
+| `batch_runs/` | Results of the nightly batch | No (ignored) |
+| `.venv/` | The Python environment | No (ignored) |
+| `.pytest_cache/`, `.ruff_cache/` | Caches written by the test and lint tools | No (ignored) |
+| `frontend/node_modules/`, `frontend/dist/` | Installed packages and the built frontend | No (ignored) |
+| `.vscode/` | Editor settings | Yes |
+| `CLAUDE.md` | The project rules Claude Code reads every time it starts work here | Yes |
+| `README.md` | The entry point for people: setup and the status table | Yes |
+
+## `evals/`: the evaluation set
+
+An **evaluation** (eval) is a fixed set of questions with rules for a correct answer. AI answers vary between runs, so a change is judged by running the same questions before and after it. The set is run with `python -m evals --live`, which calls Claude and spends credits. Without `--live` it does nothing.
+
+| File or folder | What it does |
+|---|---|
+| `cases.json` | The questions. Each has rules: facts the answer must or must not contain, a page it should cite, or tools it should call. |
+| `scoring.py` | The rule checks. They are plain text checks, so the same answer always gets the same score. |
+| `runner.py` | Runs the cases against the real services and writes the results to `evals/results/`. |
+| `gate.py` | Compares a run with the baseline and fails if a case that passed now fails. |
+| `baseline.json` | The cases that passed in the last accepted run. It is committed, so every change is compared with the same reference. |
+| `__main__.py` | Lets you run the set with `python -m evals`. |
+| `results/` | One file per run. Git ignores it. |
+
+## `evals/fixtures/` and the fixture scripts
+
+A **fixture** is prepared test data with known values. It lets a case check an exact answer instead of a guess.
+
+| File | What it does |
+|---|---|
+| `fixtures/soil_report_fixture.pdf` | A small soil test report with known text. The cases check answers against the values in it. |
+| `pdf_fixture.py` | Builds that PDF from known text. If the file is lost, it can be recreated. |
+| `load_fixtures.py` | Loads fixed data into the database: the Green Valley farm, its fields and crop, and a "Wheat facts" document. Running it again changes nothing. |
+
+All fixture data is synthetic. The wheat text is not agronomic advice.
+
+## `batch_runs/`: results of the nightly batch
+
+The nightly batch sends one recommendation request per field, at half the usual price. When the results are collected, they are saved here.
+
+- Each `msgbatch_…` folder holds the results of one batch.
+- `last_batch.json` records the most recent batch, so the next collect step knows which one to fetch.
+
+Git ignores this folder, because the results contain field recommendations that should stay on your machine.
+
+## `.claude/`: instructions for Claude Code
+
+Claude Code reads these files when it works on this project. They do not run in the app.
+
+| File | What it does |
+|---|---|
+| `CLAUDE.md` (in the project root) | The project rules, loaded every time. It covers the stack, the commands, the Claude usage rules and the architecture layers. |
+| `.claude/skills/agronomy-domain/SKILL.md` | A **skill**: a short instruction file that Claude Code loads when a task matches its description. This one gives the farm hierarchy and the units to keep consistent. It loads for farm, soil, weather, irrigation, yield, disease and recommendation work. |
+| `.claude/skills/claude-feature/SKILL.md` | A skill with the steps for adding any Claude feature: read the usage rules, use the SDK and model from config, log the cost, and test in mock mode. It loads for work on the Claude API. |
+
+The difference between the two kinds of file:
+
+- **`CLAUDE.md`** is read every time. It holds the rules for the whole project.
+- **A skill** is read only when its description matches the task. It holds detailed steps for one kind of work.
+
+## Related
+
+- [Claude usage and cost](Claude-usage-and-cost): what the Claude calls cost and how batches fit in
+- [Evaluation gate](Evaluation-gate): how the evaluation set blocks a change that breaks a passing case
+- [Setup](Setup): how to install the project and start the database
