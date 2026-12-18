@@ -43,7 +43,7 @@ The [Assistant](Features#assistant) can call `search_knowledge` when a question 
 
 | | Soil report | Knowledge base |
 |---|---|---|
-| **Documents** | One PDF per question | Many PDFs, uploaded once |
+| **Documents** | One PDF per question | Many PDFs, each uploaded once through the API |
 | **How the PDF is used** | The whole PDF is sent to Claude with each question | The PDF is split and indexed; only the relevant passages are sent |
 | **Search** | None. Claude reads the whole report. | Vector search for the most relevant passages |
 | **Best for** | Answering questions about one report | Answering questions across many documents |

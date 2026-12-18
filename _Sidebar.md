@@ -19,6 +19,7 @@
 - [Knowledge base (RAG)](Knowledge-base-RAG)
 - [Voyage AI](Voyage-AI)
 - [Chunking](Chunking)
+- [Nightly batch](Nightly-batch)
 - [Readings screen](Readings-screen)
 
 **Working on the project**

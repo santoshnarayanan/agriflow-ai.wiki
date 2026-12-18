@@ -58,7 +58,9 @@ The Fields screen lists your fields for the chosen farm. You can add a field wit
 3. Claude's reply must match a fixed structure. The app checks it before showing it.
 4. The screen shows the result on the field's card.
 
-This is one answer for one field. It is not a conversation, so a follow-up question does not carry over. The nightly batch can produce the same recommendations for every field (see [Phases 6 to 9](Phases-6-to-9)).
+This is one answer for one field, made live when you press the button. It is not a conversation, so a follow-up question does not carry over.
+
+The nightly batch is a separate job. It makes recommendations for every field at half the price, and its results are saved as files that the app does not show yet. See [Nightly batch](Nightly-batch) for the difference and the steps.
 
 ### What the result contains
 
