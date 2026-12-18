@@ -12,3 +12,5 @@ These are the rules from [`CLAUDE.md`](https://github.com/santoshnarayanan/agrif
 8. **Cache what repeats**, and measure any change with the evaluation set.
 
 Embeddings (Voyage AI) go only through `agriflow.embeddings.voyage`.
+
+For how these rules work in practice, and what they cost, see [Claude usage and cost](Claude-usage-and-cost).

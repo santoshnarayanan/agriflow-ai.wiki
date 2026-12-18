@@ -20,4 +20,5 @@
 
 **Working on the project**
 - [Evaluation gate](Evaluation-gate)
+- [Claude usage and cost](Claude-usage-and-cost)
 - [Claude usage rules](Claude-usage-rules)
