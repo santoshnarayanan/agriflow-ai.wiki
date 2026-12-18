@@ -24,3 +24,4 @@
 - [Claude usage and cost](Claude-usage-and-cost)
 - [Claude usage rules](Claude-usage-rules)
 - [Project structure](Project-structure)
+- [Loading readings](Loading-readings)

@@ -89,7 +89,7 @@ Scripts are run by hand from the project root. They are not part of the running 
 | Script | What it does |
 |---|---|
 | `hello_claude.py` | Makes one cheap call to Claude to confirm the API key, billing and model all work. Run it first, after setup. |
-| `seed_readings.py` | Loads simulated soil moisture and weather for every field and farm, for example `python scripts/seed_readings.py --days 60`. Every row is labelled `simulated`. Running it again skips hours already stored. |
+| `seed_readings.py` | Loads simulated soil moisture, soil temperature, weather and irrigation for every field and farm, for example `python scripts/seed_readings.py --days 60`. Every row is labelled `simulated`. Running it again skips hours already stored. |
 | `import_readings.py` | Imports real readings from a CSV file, for example `python scripts/import_readings.py --kind soil_moisture --file readings.csv`. The whole file is checked first. If any row is wrong, nothing is stored and each bad line is printed. |
 
 The readings scripts run after the database migrations. See [Readings screen](Readings-screen) for what the data means.
