@@ -37,6 +37,30 @@ An **evaluation** (eval) is a fixed set of questions with rules for a correct an
 | `__main__.py` | Lets you run the set with `python -m evals`. |
 | `results/` | One file per run. Git ignores it. |
 
+### The evaluation files in detail
+
+**`cases.json`** is the list of questions. It holds 21 cases. Each case has:
+
+- `id`: a name for the case, such as `kb_test_before_fertilizer`
+- `screen`: which part of the app it tests (chat, assistant or knowledge base)
+- `question`: what is asked
+- `requires_document` (optional): a document that must be loaded first. If it is missing, the case is skipped, not failed.
+- `must_contain`, `must_not_contain`, `must_contain_any`, `any_groups`: the words or facts the answer must or must not include
+- `expect_page_any` (optional): page numbers the answer should cite
+- `expect_tools` (optional): tools the assistant should have called
+
+For example, the case `kb_test_before_fertilizer` asks what to do before applying fertilizer to wheat. The answer must contain "test", and it should cite page 5 or 6 of the wheat document.
+
+**`baseline.json`** is the record of which cases passed in the last accepted run. It has two fields: a short description, and the list of case ids that passed. It is committed to Git, so everyone compares changes against the same record. It is updated only with `python -m evals --live --update-baseline`, and the updated file should be committed.
+
+**`scoring.py`** checks one answer against one case's rules. It looks for the required words, checks that forbidden words are absent, confirms the cited pages, and confirms the tools were called. Each rule is a plain text check, so the same answer always gets the same result. It does not ask Claude to judge the answer.
+
+**`runner.py`** runs the cases. For each case it asks the real service the question, passes the answer to `scoring.py`, and records the result as passed, failed, skipped or error. Then it prints the totals and the estimated cost, and saves the full record to `evals/results/`. It makes real Claude calls, so it refuses to run without `--live`.
+
+**`gate.py`** is the check that decides whether a change is accepted. It takes the run's results and the baseline, and lists every baseline case that is no longer passed. If the list is empty, the gate passes. If not, the change should not be merged. Run it with `python -m evals --live --gate`.
+
+In short: `cases.json` says what to ask, `scoring.py` says how to judge the answer, `runner.py` asks the questions and records the results, `baseline.json` remembers what passed before, and `gate.py` compares the two.
+
 ## `evals/fixtures/` and the fixture scripts
 
 A **fixture** is prepared test data with known values. It lets a case check an exact answer instead of a guess.
