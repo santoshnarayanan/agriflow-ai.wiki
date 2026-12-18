@@ -15,6 +15,7 @@
 **Features**
 - [Features and screens](Features)
 - [Photo check](Photo-check)
+- [Soil report](Soil-report)
 - [Knowledge base (RAG)](Knowledge-base-RAG)
 - [Readings screen](Readings-screen)
 

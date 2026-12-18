@@ -100,7 +100,7 @@ The result is a starting point for an expert, never a certain diagnosis. Text in
 2. Claude reads the report and answers.
 3. The answer quotes the passages it used, with page numbers.
 
-A scanned PDF with no text layer gives no citations. It needs OCR first.
+Full detail is on the [Soil report](Soil-report) page. A scanned PDF with no text layer is not tested; run text recognition (OCR) on it first.
 
 ## Readings
 
