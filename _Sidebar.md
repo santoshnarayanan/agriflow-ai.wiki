@@ -13,6 +13,7 @@
 - [Architecture](Architecture)
 
 **Features**
+- [Features and screens](Features)
 - [Readings screen](Readings-screen)
 
 **Working on the project**
