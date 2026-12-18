@@ -1,5 +1,26 @@
 # Readings screen
 
+_Last updated 18 December 2026, describing `main` at commit `c2304dc`._
+
+## What a reading is
+
+A reading is one measurement taken at one time. For example, "soil moisture was 44% at 06:00 on 6 December" is one reading. AGRIFLOW stores readings over time. The Readings screen shows that history, the Assistant answers questions from it, and the forecast predicts the next hours from it.
+
+| Kind | Unit | What it records |
+|---|---|---|
+| Soil moisture | % at 30 cm depth | How wet the soil is |
+| Soil temperature | °C at 30 cm depth | How warm the soil is |
+| Weather | °C, % humidity, mm rain | Air conditions for the farm |
+| Irrigation | mm applied | When water was applied to a field |
+
+## Real or simulated
+
+Readings in this repository are **simulated**. `scripts/seed_readings.py` generates them, so the app has something to show. No sensor produced them. They show that the system works, not how it would perform in a real field.
+
+Real readings enter the database through `scripts/import_readings.py`, from a CSV file. The script checks every row first, and stores nothing if any row is wrong. It refuses rows labelled `simulated`, and it refuses unknown field or farm IDs. No real readings have been imported yet.
+
+Until real readings are imported, the forecast and scorecard describe the simulated pattern only.
+
 The Readings tab shows soil moisture, forecast, irrigation and rain for one field. Pick a farm, then a field.
 
 ## What each part shows
