@@ -82,6 +82,51 @@ The nightly batch sends one recommendation request per field, at half the usual 
 
 Git ignores this folder, because the results contain field recommendations that should stay on your machine.
 
+## `scripts/`: one-off command-line tools
+
+Scripts are run by hand from the project root. They are not part of the running app.
+
+| Script | What it does |
+|---|---|
+| `hello_claude.py` | Makes one cheap call to Claude to confirm the API key, billing and model all work. Run it first, after setup. |
+| `seed_readings.py` | Loads simulated soil moisture and weather for every field and farm, for example `python scripts/seed_readings.py --days 60`. Every row is labelled `simulated`. Running it again skips hours already stored. |
+| `import_readings.py` | Imports real readings from a CSV file, for example `python scripts/import_readings.py --kind soil_moisture --file readings.csv`. The whole file is checked first. If any row is wrong, nothing is stored and each bad line is printed. |
+
+The readings scripts run after the database migrations. See [Readings screen](Readings-screen) for what the data means.
+
+## `tests/`: the automated tests
+
+The tests check that the code does what it should. Run them with `pytest` from the project root.
+
+**Mock mode:** most tests set `AGRIFLOW_MOCK_CLAUDE=true`, so Claude returns fixed replies and no credits are spent. The evaluation set is the only part that calls Claude for real, and it is not run by `pytest`.
+
+**Database tests:** some tests use the PostgreSQL test database, `agriflow_test`, on port 5433. The database must be running for them to pass. `conftest.py` holds the shared setup for those tests.
+
+### What the tests cover
+
+The last full run passed all 190 tests, in about five seconds.
+
+| Area | Test files | Tests | What is checked |
+|---|---|---|---|
+| Agents (Phase 6) | `test_agents.py` | 27 | Structured output, tool validation and the bounded tool loop |
+| Documents and photos (Phase 7) | `test_documents.py`, `test_photo_size.py` | 20 | Upload checks, photo diagnosis, photo shrinking, PDF questions with citations |
+| Knowledge base (Phase 8) | `test_knowledge.py` | 13 | Splitting text, embeddings, vector search, answers that cite passages |
+| Caching and cost (Phase 9) | `test_caching.py`, `test_claude_client.py` | 9 | Cache markers, usage and cost logging, client behaviour without network |
+| Evaluation set (Phase 9) | `test_evals.py`, `test_gate.py` | 21 | The cases are valid, scoring is correct, the gate rejects regressions |
+| Batches (Phase 9) | `test_batch.py` | 5 | Request shape, saving results, recording errors |
+| Time-series and forecasting (Phase 10) | `test_timeseries_tools.py`, `test_forecasting.py`, `test_readings_api.py`, `test_readings_db.py`, `test_reading_import.py` | 53 | Soil and weather tools, the forecast, the reading endpoints, the database tables, CSV import |
+| Chat | `test_chat.py` | 10 | Chat behaviour, with mock mode forced on |
+| API | `test_api.py` | 8 | Routes through FastAPI's test client, against the test database |
+| Domain, services, repositories | `test_domain.py`, `test_services.py`, `test_repositories.py`, `test_db.py` | 24 | Farm, field and crop rules; services with fake storage; database access |
+
+The counts add up to 190. Per-file counts come from `pytest --collect-only`.
+
+### What is not tested
+
+- **Real answers from Claude.** Mock mode checks the code around the calls, not the quality of the answers. The evaluation set checks quality, and it costs money.
+- **The React screens.** The frontend is checked by building it (`npm run build`), not by automated screen tests.
+- **Real sensor data.** Every reading in the tests is simulated.
+
 ## `.claude/`: instructions for Claude Code
 
 Claude Code reads these files when it works on this project. They do not run in the app.
