@@ -17,6 +17,7 @@
 - [Photo check](Photo-check)
 - [Soil report](Soil-report)
 - [Knowledge base (RAG)](Knowledge-base-RAG)
+- [Voyage AI](Voyage-AI)
 - [Readings screen](Readings-screen)
 
 **Working on the project**
