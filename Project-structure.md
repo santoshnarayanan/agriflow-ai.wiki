@@ -73,6 +73,20 @@ The difference between the two kinds of file:
 - **`CLAUDE.md`** is read every time. It holds the rules for the whole project.
 - **A skill** is read only when its description matches the task. It holds detailed steps for one kind of work.
 
+### How a skill is matched to a task
+
+Claude Code compares each request with the skill's description. If the request is about the same kind of work, the full skill is loaded. The match is on meaning, not exact words.
+
+For `agronomy-domain`, the description lists "farm, field, crop, soil, weather, irrigation, yield, disease, or recommendation logic":
+
+| Request | Loaded? | Why |
+|---|---|---|
+| "Add a variety field to the crop form, and store it with each crop." | Yes | "crop" and "field" are in the description, and the request changes farm data. |
+| "Make the Save button on the Fields screen blue." | No | It is a styling change. Nothing in it is farm, soil, crop or recommendation logic. |
+| "The paddock's moisture reading looks wrong." | Probably | "Paddock" and "moisture" relate to the domain, even though "soil" is not used. |
+
+The last case shows that the match is a judgement. It can't be guaranteed in either direction.
+
 ## Related
 
 - [Claude usage and cost](Claude-usage-and-cost): what the Claude calls cost and how batches fit in
