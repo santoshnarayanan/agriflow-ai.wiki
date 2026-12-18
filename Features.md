@@ -57,6 +57,8 @@ This is one answer for one field. It is not a conversation. A nightly batch can 
 
 ## Photo check
 
+Full detail is on the [Photo check](Photo-check) page.
+
 **Route:** `POST /diagnoses`
 
 1. Upload a photo of a crop: JPEG, PNG or WebP, up to 5 MB. You can tie it to a field.
@@ -86,6 +88,8 @@ A scanned PDF with no text layer gives no citations. It needs OCR first.
 Claude does not draw these charts. The numbers come from the database and the forecasting code. See [Phase 10](Phase-10) and [What a reading is](Readings-screen#what-a-reading-is).
 
 ## Knowledge base
+
+Full detail is on the [Knowledge base (RAG)](Knowledge-base-RAG) page.
 
 **Routes:** `POST /knowledge/documents`, `GET /knowledge/documents`, `POST /knowledge/ask`
 

@@ -14,6 +14,8 @@
 
 **Features**
 - [Features and screens](Features)
+- [Photo check](Photo-check)
+- [Knowledge base (RAG)](Knowledge-base-RAG)
 - [Readings screen](Readings-screen)
 
 **Working on the project**
