@@ -2,6 +2,24 @@
 
 The evaluation set checks the Claude-facing features against a fixed list of cases in `evals/cases.json`. The baseline of cases that must keep passing is in `evals/baseline.json`.
 
+## The two files
+
+- **`evals/cases.json`** holds the test questions and their rules. Each case says what to ask, which words or facts the answer must contain, and which pages or tools it should use. There are 21 cases. Edit this file to add or change a question.
+- **`evals/baseline.json`** holds only the names of the cases that passed in the last accepted run, with a short description. It contains no questions or answers. The gate compares each run with it. Change it only with `--update-baseline`, after an intended change has been accepted.
+
+In short, `cases.json` says what to test, and `baseline.json` says what the app already passes.
+
+## The flags
+
+The command is `python -m evals`, followed by flags. `python` runs the interpreter, `-m evals` runs the `evals` package, and the flags are options that its `runner.py` reads. They are not Claude features.
+
+| Flag | What it does |
+|---|---|
+| `--live` | Allows real calls to Claude. Without it the runner stops, so nothing is spent by accident. |
+| `--gate` | Compares the run with the baseline, and fails if a baseline case no longer passes. |
+| `--case ID` | Runs one case only. Cannot be combined with `--gate`. |
+| `--update-baseline` | Writes this run's passes into `baseline.json`. |
+
 ## Commands
 
     python -m evals --live --gate      run every case; fail if a baseline case no longer passes
