@@ -49,11 +49,36 @@ If nothing in the knowledge base matches, the assistant says so and gives genera
 
 **Route:** `POST /fields/{id}/recommendation`
 
-1. Choose a farm, then add a field or pick an existing one.
-2. Press **Get recommendation** on a field.
-3. Claude returns a structured recommendation: summary, urgency, actions, confidence and data gaps. The app checks the structure before showing it.
+The Fields screen lists your fields for the chosen farm. You can add a field with its name, area and soil type, then press **Get recommendation** on any field.
 
-This is one answer for one field. It is not a conversation. A nightly batch can produce the same recommendations for every field (see [Phases 6 to 9](Phases-6-to-9)).
+### What happens when you press Get recommendation
+
+1. The app builds a short description of the field: its name, its area, its soil type (or "not recorded"), and each crop with its sowing and harvest dates (or "No crops recorded").
+2. Claude is asked for a recommendation for that field. It is told to use only the data in that description, to list what is missing, and to set confidence to low when key data is missing.
+3. Claude's reply must match a fixed structure. The app checks it before showing it.
+4. The screen shows the result on the field's card.
+
+This is one answer for one field. It is not a conversation, so a follow-up question does not carry over. The nightly batch can produce the same recommendations for every field (see [Phases 6 to 9](Phases-6-to-9)).
+
+### What the result contains
+
+| Part | Meaning |
+|---|---|
+| **Summary** | One or two sentences the farmer can act on |
+| **Urgency** | Low, medium or high: how soon to act. Shown as a coloured badge. |
+| **Confidence** | Low, medium or high. Low means important data is missing. |
+| **Actions** | Up to five concrete actions, in order |
+| **Missing data** | The data that was missing and would change the advice |
+
+The recommendation is advice drafted by a language model. It can be wrong, and it doesn't replace a visit by an agronomist. A field with no soil type, no crops, or no readings will usually get low confidence and a longer missing-data list. That is the intended behaviour.
+
+### When it fails
+
+- **Claude cannot be reached, or the key is refused:** the Fields screen shows "The assistant is unavailable right now. Please try again shortly." The API answers with HTTP 503. Retrying later may work. If it keeps failing, check the API key in `.env` (see [Setup](Setup)).
+- **The reply is cut short or does not match the structure:** the screen shows an error asking you to try again (HTTP 502).
+- **The field does not exist:** HTTP 404.
+
+Only the error type is written to the API log, never the key or the request text.
 
 ## Photo check
 
