@@ -30,3 +30,9 @@ The project has 22 phases. Each one adds a feature, and teaches a set of Claude 
 ## Phase 10 in brief
 
 Phase 10 stores soil moisture, soil temperature, weather and irrigation readings in TimescaleDB, and forecasts soil moisture. The forecast beats "same as now" at 24 hours on fresh simulated seeds, but not at 168 hours. Weather and irrigation do not feed the forecast yet. See the [Readings screen](Readings-screen) page for what you can see in the app.
+
+## Detailed pages
+
+- [Phases 1 to 5](Phases-1-to-5): foundation, database, API and first chat. Connections, endpoints and checks.
+- [Phases 6 to 9](Phases-6-to-9): tools, vision and documents, retrieval with citations, and cost and evals.
+- [Phase 10](Phase-10): time-series readings, the forecast and the Readings screen.

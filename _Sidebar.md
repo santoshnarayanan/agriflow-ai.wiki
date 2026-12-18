@@ -7,6 +7,9 @@
 
 **Project**
 - [Phases](Phases)
+- [Phases 1 to 5](Phases-1-to-5)
+- [Phases 6 to 9](Phases-6-to-9)
+- [Phase 10](Phase-10)
 - [Architecture](Architecture)
 
 **Features**
