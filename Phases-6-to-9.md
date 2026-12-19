@@ -107,7 +107,7 @@ These four phases added Claude features to the working base: structured answers,
 **Connections**
 - **Evaluation set** (`evals/cases.json`, 14 cases at first, 16 by the end): each case asks a question through the real services and checks the answer against fixed rules. Results go to `evals/results/`.
 - **Evaluation gate** (`python -m evals --live --gate`): compares a run with `evals/baseline.json` and fails if any previously passing case now fails.
-- **Nightly batch** (`python -m agriflow.batch submit`, then `collect`): one batch request per field, at half price. Each result is checked against the recommendation format and saved in `batch_runs/`.
+- **Nightly batch** (`python -m agriflow.batch submit`, then `collect`): one batch request per field, at half price. Each result is checked against the recommendation format and saved in the `batch_answers` table (Phase 9.5; earlier it was saved as files).
 - **Cost logging:** every Claude call records input, output, cached and estimated cost, and the runner adds them up per case.
 
 **What changed**

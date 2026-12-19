@@ -41,7 +41,7 @@ The table lives in `src/agriflow/claude/client.py`. If Anthropic changes its pri
 
 The places where cost *is* kept are:
 - **Evaluation results** in `evals/results/`, with the cost of each case and the run total.
-- **Batch results** in `batch_runs/`, saved by the nightly batch.
+- **Batch answers** in the `batch_answers` table, saved by the nightly batch, with the tokens and cost of each request.
 
 ## What keeps the cost down
 

@@ -60,7 +60,7 @@ The Fields screen lists your fields for the chosen farm. You can add a field wit
 
 This is one answer for one field, made live when you press the button. It is not a conversation, so a follow-up question does not carry over.
 
-The nightly batch is a separate job. It makes recommendations for every field at half the price, and its results are saved as files that the app does not show yet. See [Nightly batch](Nightly-batch) for the difference and the steps.
+The nightly batch is a separate job. It makes recommendations for every field at about half the price, and its answers are saved in the database. The Fields screen shows the newest saved batch answer above the live one, and flags it when the field has changed since. See [Nightly batch](Nightly-batch) for the difference and the steps.
 
 ### What the result contains
 

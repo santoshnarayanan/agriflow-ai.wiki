@@ -15,7 +15,7 @@ This page explains what each folder and key file in the repository is for. Some 
 | `docs/` | The architecture, phase log and concerns register | Yes |
 | `scripts/` | One-off helper scripts, such as the first Claude call and the readings loaders | Yes |
 | `.claude/` | Instructions for Claude Code. See below. | Yes |
-| `batch_runs/` | Results of the nightly batch | No (ignored) |
+| `batch_runs/` | The batch id for the next collect step (`last_batch.json`) | No (ignored) |
 | `.venv/` | The Python environment | No (ignored) |
 | `.pytest_cache/`, `.ruff_cache/` | Caches written by the test and lint tools | No (ignored) |
 | `frontend/node_modules/`, `frontend/dist/` | Installed packages and the built frontend | No (ignored) |
@@ -73,14 +73,13 @@ A **fixture** is prepared test data with known values. It lets a case check an e
 
 All fixture data is synthetic. The wheat text is not agronomic advice.
 
-## `batch_runs/`: results of the nightly batch
+## `batch_runs/`: the batch pointer
 
-The nightly batch sends one recommendation request per field, at half the usual price. When the results are collected, they are saved here.
+The nightly batch sends one recommendation request per field, at about half the usual price. The answers themselves are stored in the database, in the `batch_answers` table (Phase 9.5), not in files.
 
-- Each `msgbatch_…` folder holds the results of one batch.
-- `last_batch.json` records the most recent batch, so the next collect step knows which one to fetch.
+- `last_batch.json` records the batch id and the time it was sent, so the next `collect` step knows which batch to fetch.
 
-Git ignores this folder, because the results contain field recommendations that should stay on your machine.
+Git ignores this folder, so the pointer stays on your machine. The answers are in the database, which the database backup covers.
 
 ## `scripts/`: one-off command-line tools
 
@@ -113,13 +112,14 @@ The last full run passed all 190 tests, in about five seconds.
 | Knowledge base (Phase 8) | `test_knowledge.py` | 13 | Splitting text, embeddings, vector search, answers that cite passages |
 | Caching and cost (Phase 9) | `test_caching.py`, `test_claude_client.py` | 9 | Cache markers, usage and cost logging, client behaviour without network |
 | Evaluation set (Phase 9) | `test_evals.py`, `test_gate.py` | 21 | The cases are valid, scoring is correct, the gate rejects regressions |
-| Batches (Phase 9) | `test_batch.py` | 5 | Request shape, saving results, recording errors |
+| Batches (Phase 9 and 9.5) | `test_batch.py` | 7 | Request shape, submit recording, saving answers to the table, recording errors, tokens and cost, collecting twice |
+| Batch answers (Phase 9.5) | `test_batch_answers.py` | 5 | The stored answer, pending rows not served, the stale flag, the 404 and the saved answer route |
 | Time-series and forecasting (Phase 10) | `test_timeseries_tools.py`, `test_forecasting.py`, `test_readings_api.py`, `test_readings_db.py`, `test_reading_import.py` | 53 | Soil and weather tools, the forecast, the reading endpoints, the database tables, CSV import |
 | Chat | `test_chat.py` | 10 | Chat behaviour, with mock mode forced on |
 | API | `test_api.py` | 8 | Routes through FastAPI's test client, against the test database |
 | Domain, services, repositories | `test_domain.py`, `test_services.py`, `test_repositories.py`, `test_db.py` | 24 | Farm, field and crop rules; services with fake storage; database access |
 
-The counts add up to 190. Per-file counts come from `pytest --collect-only`.
+The counts add up to 198. Per-file counts come from `pytest --collect-only`.
 
 ### What is not tested
 

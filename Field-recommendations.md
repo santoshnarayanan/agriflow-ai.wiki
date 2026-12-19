@@ -88,7 +88,7 @@ Adding these to the description is a code change, and it would need the [Evaluat
 
 ## Live or batch
 
-Both paths produce the same structure. The button gives one answer for one field, immediately. The [Nightly batch](Nightly-batch) gives one answer for every field, later and at half the price, saved as files.
+Both paths produce the same structure. The button gives one answer for one field, immediately. The [Nightly batch](Nightly-batch) gives one answer for every field, later and at about half the price, stored in the database and shown on the Fields screen as the saved batch answer, with its date. On the field card, the saved batch answer sits above the live answer.
 
 ## Related
 
