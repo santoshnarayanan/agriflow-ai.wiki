@@ -95,9 +95,27 @@ It's not suitable when a farmer is waiting for an answer, which is why the Field
 - **The answers are not stored in the database.** They live only in `batch_runs/`.
 - **Each batch needs a live run to check it.** The tests cover the request shape and the saving, not the real batch.
 
-## Whether the app needs a screen for it
+## Where the results are saved, and what the app does with them
 
-The batch works, and it's the cheap path for many fields. Showing its results in the app would need a screen (for example, a "Morning review" list per farm) and a way to store the answers. That is a decision for later, and the notes above should help decide it.
+**Saved in files, not the database.** Each good answer becomes `<field id>.json` in `batch_runs/<batch id>/`. The database is only read, to list the fields, when you submit. No table holds the batch answers.
+
+**Not shown on the Fields screen.** The button makes its own live call, and it doesn't read `batch_runs/`. So a batch answer for a field and the answer the button gives can differ, and the screen never shows the batch one.
+
+**So the flow stops at the file.** Submitting 20 or 100 fields produces 20 or 100 files, and nothing in the app reads them back.
+
+## Design choice: show batch results in the app?
+
+The batch works. Whether to connect its results to the app is an open decision, with three options.
+
+| Option | What it means | Gains | Costs |
+|---|---|---|---|
+| **A. Keep files** (today) | Results stay in `batch_runs/`, read by hand | Nothing new to build; cheap to keep | No history in the app; nothing shows the answers |
+| **B. Store and show** | Save each answer in a database table, keyed by field and batch. Add a route that returns the latest answer for a field. The Fields screen shows that answer, with the live button kept. | A farmer sees a ready answer without waiting; history of past batches | A new table and migration; a new route; a screen change; the answers must be kept in step with the field data |
+| **C. Store, keep files** | Option B, and the files stay as a record | Both a database view and a file copy | Two places to keep in step |
+
+**Recommended:** option B if the aim is a morning review for every field. Option A is enough while the project is a learning exercise and no one needs the answers in the app. Either way, decide before building, because option B changes the database schema and the Fields screen.
+
+Option B would also need the [Evaluation gate](Evaluation-gate) run before merging, since the answers are created by the same Claude prompt.
 
 ## Related
 
