@@ -15,7 +15,7 @@ This page explains what each folder and key file in the repository is for. Some 
 | `docs/` | The architecture, phase log and concerns register | Yes |
 | `scripts/` | One-off helper scripts, such as the first Claude call and the readings loaders | Yes |
 | `.claude/` | Instructions for Claude Code. See below. | Yes |
-| `batch_runs/` | The batch id for the next collect step (`last_batch.json`) | No (ignored) |
+| `batch_runs/` | Nothing now. Kept for the archived answer from before Phase 9.5 | No (ignored) |
 | `.venv/` | The Python environment | No (ignored) |
 | `.pytest_cache/`, `.ruff_cache/` | Caches written by the test and lint tools | No (ignored) |
 | `frontend/node_modules/`, `frontend/dist/` | Installed packages and the built frontend | No (ignored) |
@@ -73,11 +73,11 @@ A **fixture** is prepared test data with known values. It lets a case check an e
 
 All fixture data is synthetic. The wheat text is not agronomic advice.
 
-## `batch_runs/`: the batch pointer
+## `batch_runs/`: no longer used by the batch
 
 The nightly batch sends one recommendation request per field, at about half the usual price. The answers themselves are stored in the database, in the `batch_answers` table (Phase 9.5), not in files.
 
-- `last_batch.json` records the batch id and the time it was sent, so the next `collect` step knows which batch to fetch.
+- Nothing is written here now. `collect` reads the newest batch id from the `batch_answers` table.
 
 Git ignores this folder, so the pointer stays on your machine. The answers are in the database, which the database backup covers.
 

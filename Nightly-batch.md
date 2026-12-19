@@ -25,7 +25,7 @@ The nightly batch makes recommendations for every field in one job, at about hal
     - reads every field and its crops
     - builds one request per field
     - sends them as one batch  -------> batch queued
-    - writes last_batch.json            (only the batch id)
+    - records the batch id in the table
     - one pending row per field  ----------------------------------->  batch_answers (pending)
       with the exact text sent
 
@@ -50,24 +50,38 @@ The nightly batch makes recommendations for every field in one job, at about hal
 3. **Builds one request per field.** Each request has the same instructions the live button uses, and asks for the same answer format.
 4. **Labels each request with its field ID**, so each answer can be matched to its field later.
 5. **Sends all the requests as one batch.** Anthropic gives back a batch ID.
-6. **Writes `last_batch.json`**, which records the batch ID and the time it was sent. `collect` reads it to find the batch.
-7. **Writes one pending row per field**, holding the batch ID, the time, the model and the exact text sent.
+6. **Writes one pending row per field**, holding the batch ID, the time, the model and the exact text sent. `collect` finds the batch from these rows.
 
 If there are no fields in the database, `submit` prints "No fields to process." and sends nothing.
 
 ### What `collect` does
 
-1. **Reads `last_batch.json`.** If `submit` has never run, `collect` stops with a message asking you to submit first.
+1. **Finds the newest batch in the table.** If `submit` has never run, `collect` stops with a message asking you to submit first.
 2. **Asks for the batch status.** If the batch hasn't ended, `collect` prints the status and stops. Nothing changes, so you can run it again later.
 3. **Fetches every answer** once the batch has ended.
 4. **Checks each answer.** A good answer finishes its row as `saved`, with the summary, urgency, confidence, actions, missing data, tokens and cost. An answer that doesn't match the format, or a request that failed at Anthropic's end, finishes its row as `failed`, with the reason.
 5. **Prints a summary:** how many were saved, how many failed, and the total cost.
 
-Running `collect` again after the batch is collected saves nothing. It reports that the batch was already collected.
+Running `collect` again after the batch is collected saves nothing.
+
+### How you know the batch has ended
+
+Claude does not notify you. Nothing is sent to you when the batch ends. You find out in one of two ways:
+
+- **Run `collect` again.** While the batch is running, it prints `status: in_progress` and saves nothing. When it has ended, it prints `status: ended` and saves the answers at that point.
+- **Check the Console.** The Batches page in the Claude Console shows the batch's status without using the terminal.
+
+To wait without checking by hand, run this in a terminal. It checks every 30 minutes and stops when the batch has ended:
+
+```bash
+until python -m agriflow.batch collect | tee /dev/stderr | grep -q "status: ended"; do sleep 1800; done
+```
+
+Leave the terminal open. If you close it, run `collect` once. It saves everything at that point. It reports that the batch was already collected.
 
 ## What the app shows
 
-The Fields screen shows the newest **saved** batch answer for each field, above the live answer. It shows the date, and it is flagged when the field changed after the batch was sent, with a note to press **Get recommendation** for a fresh answer.
+The Fields screen shows the newest **saved** batch answer for each field, above the live answer. It loads when the screen opens, after you choose a farm. You don't need to press anything, and pressing **Get recommendation** doesn't change it. It shows the date, and it is flagged when the field changed after the batch was sent, with a note to press **Get recommendation** for a fresh answer.
 
 Pending and failed rows are never shown. The live button still makes its own call, and its answer is shown separately, labelled as a live answer.
 
@@ -86,7 +100,7 @@ The database is the only copy. There are no per-field files.
 | `error` | The reason, when failed |
 | `input_tokens`, `output_tokens`, `cache_read_tokens`, `cache_write_tokens`, `cost_usd` | Usage and cost at batch price, for checking against the Console bill |
 
-`last_batch.json` in the `batch_runs/` folder is the only file. It is git-ignored.
+There are no files. The batch id is in the table too, so nothing is written to `batch_runs/`.
 
 ## The stale flag
 
@@ -103,7 +117,7 @@ It's not suitable when a farmer is waiting for an answer, which is why the Field
 
 ## Limits to know
 
-- **Only the last batch can be collected.** `submit` overwrites `last_batch.json`, so if you submit again before collecting, the earlier batch can't be collected by this script.
+- **Collect reads the newest batch.** If you submit again before collecting the earlier batch, `collect` reads the newer one, and the earlier batch's answers stay pending in the table.
 - **Fields are read when you submit.** A field added after `submit` is not in that batch.
 - **The stored answer may be out of date.** It is flagged when the field changed, but it is not refreshed. Only a new batch or the live button makes a new answer.
 - **Not yet run live since Phase 9.5.** The tests cover the request shape, the saving and the screen data. A real batch should be run once on a few fields to confirm the charge on the Console.
