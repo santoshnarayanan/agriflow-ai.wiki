@@ -20,6 +20,7 @@
 - [Voyage AI](Voyage-AI)
 - [Chunking](Chunking)
 - [Nightly batch](Nightly-batch)
+- [MCP server](MCP-server)
 - [Field recommendations](Field-recommendations)
 - [Readings screen](Readings-screen)
 
